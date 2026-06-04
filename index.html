@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Happy Birthday, Sister! 🌸 3D Floral Wish</title>
+    <!-- Google Fonts for elegant typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+            background-color: #110b1a;
+        }
+
+        /* Canvas takes full screen behind content */
+        canvas {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        /* UI Container: Centered message with glassmorphism effect */
+        .birthday-message {
+            position: absolute;
+            bottom: 12%;
+            left: 0;
+            right: 0;
+            text-align: center;
+            z-index: 20;
+            pointer-events: none; /* allow clicking through to canvas */
+            animation: fadeInUp 1.8s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+        }
+
+        .greeting-card {
+            display: inline-block;
+            background: rgba(255, 240, 245, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 16px 32px;
+            border: 1px solid rgba(255, 200, 220, 0.6);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2), 0 0 20px rgba(255,105,180,0.3);
+            transition: transform 0.3s;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            margin: 0;
+            text-shadow: 0 0 15px #ff69b4, 0 0 30px #ff1493;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffe6f0, #ffb6c1, #ff69b4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 3s infinite;
+        }
+
+        .sub-message {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-top: 10px;
+            letter-spacing: 1px;
+            color: #fff0f5;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .sub-message span {
+            font-size: 1.8rem;
+            filter: drop-shadow(0 0 5px gold);
+        }
+
+        .confetti-btn {
+            pointer-events: auto;
+            margin-top: 20px;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: bold;
+            color: #a13e5c;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .confetti-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(45deg, #ffb6c1, #ffe0e7);
+            box-shadow: 0 0 20px rgba(255,105,180,0.8);
+        }
+
+        /* Floating birthday badge animation */
+        .floating-badge {
+            position: absolute;
+            top: 8%;
+            right: 5%;
+            z-index: 20;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            border-radius: 40px;
+            padding: 8px 18px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: gold;
+            border-right: 3px solid #ffb347;
+            pointer-events: none;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200%; }
+            100% { background-position: 200%; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 700px) {
+            h1 { font-size: 2.5rem; }
+            .sub-message { font-size: 1rem; }
+            .greeting-card { padding: 12px 24px; }
+            .floating-badge { font-size: 0.8rem; top: 3%; right: 3%; }
+        }
+
+        /* small instruction hint */
+        .hint {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.5);
+            background: rgba(0,0,0,0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* additional flower petal overlay for atmosphere (CSS only) */
+        .petal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            background: radial-gradient(circle at 20% 40%, rgba(255,200,220,0.1) 0%, rgba(0,0,0,0) 70%);
+        }
+    </style>
+</head>
+<body>
+    <div class="birthday-message">
+        <div class="greeting-card">
+            <h1>🎀 Happy Birthday, Dear Sister! 🎀</h1>
+            <div class="sub-message">
+                <span>🌸</span> May your day bloom with joy & love <span>🌷</span>
+            </div>
+            <button class="confetti-btn" id="burstConfetti">✨ Sprinkle Magic ✨</button>
+        </div>
+    </div>
+    <div class="floating-badge">
+        🎂🎈 3D Rotating Flowers | Infinite Love 🎈🎂
+    </div>
+    <div class="hint">
+        🌟 Drag to rotate view • Scroll to zoom 🌟
+    </div>
+    <div class="petal-overlay"></div>
+
+    <!-- Import Three.js core and add-ons via CDN -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // --- Setup Scene, Cameras, Renderers ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0418);
+        scene.fog = new THREE.FogExp2(0x0a0418, 0.008); // mystical fog
+
+        // Perspective Camera
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(5, 3, 8);
+        camera.lookAt(0, 1, 0);
+
+        // WebGL Renderer
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true; // shadows add depth
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+
+        // CSS2 Renderer for text tags that always face camera
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        labelRenderer.domElement.style.zIndex = '10';
+        document.body.appendChild(labelRenderer.domElement);
+
+        // --- Controls: allow interactive rotation/zoom for extra 'impressive' feel ---
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = false;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+        controls.zoomSpeed = 1.2;
+        controls.rotateSpeed = 1.0;
+        controls.target.set(0, 1.5, 0);
+        
+        // --- Lighting: magical & colorful ---
+        // Ambient light
+        const ambientLight = new THREE.AmbientLight(0x332244);
+        scene.add(ambientLight);
+        // Main directional light
+        const dirLight = new THREE.DirectionalLight(0xffddbb, 1);
+        dirLight.position.set(2, 5, 3);
+        dirLight.castShadow = true;
+        dirLight.receiveShadow = false;
+        scene.add(dirLight);
+        // Fill light from below (pinkish)
+        const fillLight = new THREE.PointLight(0xff88aa, 0.5);
+        fillLight.position.set(0, -1, 0);
+        scene.add(fillLight);
+        // Back rim light (golden)
+        const rimLight = new THREE.PointLight(0xffaa66, 0.6);
+        rimLight.position.set(-2, 2, -3);
+        scene.add(rimLight);
+        // Colorful moving lights to enhance party mood
+        const colorLight1 = new THREE.PointLight(0xff44aa, 0.7);
+        colorLight1.position.set(1.5, 2, 2);
+        scene.add(colorLight1);
+        const colorLight2 = new THREE.PointLight(0x44ffaa, 0.5);
+        colorLight2.position.set(-1.5, 1.5, 2.5);
+        scene.add(colorLight2);
+        
+        // --- Helper: create a glowing particle floor (sparkles) ---
+        const starFieldGeometry = new THREE.BufferGeometry();
+        const starCount = 1200;
+        const starPositions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+            starPositions[i*3] = (Math.random() - 0.5) * 60;
+            starPositions[i*3+1] = (Math.random() - 0.5) * 8 - 1;
+            starPositions[i*3+2] = (Math.random() - 0.5) * 30 - 15;
+        }
+        starFieldGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const starMaterial = new THREE.PointsMaterial({ color: 0xffaacc, size: 0.08, transparent: true, opacity: 0.6 });
+        const stars = new THREE.Points(starFieldGeometry, starMaterial);
+        scene.add(stars);
+        
+        // --- Ground subtle reflective disc ---
+        const groundPlane = new THREE.Mesh(
+            new THREE.CircleGeometry(5, 32),
+            new THREE.MeshStandardMaterial({ color: 0x331c3a, roughness: 0.4, metalness: 0.2, transparent: true, opacity: 0.3 })
+        );
+        groundPlane.rotation.x = -Math.PI / 2;
+        groundPlane.position.y = -0.8;
+        groundPlane.receiveShadow = true;
+        scene.add(groundPlane);
+        
+        // --- 3D FLOWERS: rotating group that contains multiple flower objects ---
+        const flowerGroup = new THREE.Group();
+        scene.add(flowerGroup);
+        
+        // Function to create a stylized 3D flower at a given position relative to group
+        function createFlower(x, z, color, size = 0.35) {
+            const group = new THREE.Group();
+            
+            // Stem (cylinder)
+            const stemMat = new THREE.MeshStandardMaterial({ color: 0x6b8e23, roughness: 0.5 });
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.8, 6), stemMat);
+            stem.position.y = -0.4;
+            group.add(stem);
+            
+            // Leaves (simple flattened spheres)
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x7cb342 });
+            const leaf1 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8), leafMat);
+            leaf1.scale.set(0.6, 0.15, 0.9);
+            leaf1.position.set(0.15, -0.2, 0.05);
+            group.add(leaf1);
+            const leaf2 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8), leafMat);
+            leaf2.scale.set(0.6, 0.15, 0.9);
+            leaf2.position.set(-0.15, -0.2, -0.05);
+            group.add(leaf2);
+            
+            // Petals: 6 petals around center, using cone geometries or stretched spheres? Use TorusKnot? But elegant: each petal rotated.
+            const petalMat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.2, roughness: 0.3 });
+            for (let i = 0; i < 6; i++) {
+                const angle = (i / 6) * Math.PI * 2;
+                const petal = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.35, 16), petalMat);
+                petal.rotation.z = angle;
+                petal.rotation.x = 0.5;
+                petal.position.x = Math.cos(angle) * 0.28;
+                petal.position.z = Math.sin(angle) * 0.28;
+                petal.position.y = 0.05;
+                group.add(petal);
+            }
+            // Inner stamen: little glowing sphere
+            const centerMat = new THREE.MeshStandardMaterial({ color: 0xffaa55, emissive: 0xff6600, emissiveIntensity: 0.5 });
+            const center = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16), centerMat);
+            center.position.y = 0.08;
+            group.add(center);
+            
+            group.position.set(x, -0.3, z);
+            return group;
+        }
+        
+        // Create a garden of colorful flowers around the center
+        const flowerColors = [0xff69b4, 0xff85b3, 0xffa07a, 0xffb6c1, 0xffdab9, 0xffaa88, 0xff77aa, 0xdd88ff];
+        const positions = [
+            [-1.2, -1.0], [1.3, -1.1], [-0.8, 1.5], [1.0, 1.6], [0, 2.0], 
+            [-1.5, 0.5], [1.6, 0.2], [-1.8, -1.4], [1.9, -1.3], [0.5, -1.8],
+            [-0.3, -1.9], [2.0, 1.0], [-2.1, 1.2], [2.2, -0.5], [-2.0, -0.2]
+        ];
+        const flowers = [];
+        positions.forEach((pos, idx) => {
+            const col = flowerColors[idx % flowerColors.length];
+            const flower = createFlower(pos[0], pos[1], col, 0.38);
+            flowerGroup.add(flower);
+            flowers.push(flower);
+        });
+        
+        // Add a few special GLOWING flowers near the center (larger)
+        const specialFlowerMat = new THREE.MeshStandardMaterial({ color: 0xff66aa, emissive: 0xff3388, emissiveIntensity: 0.4 });
+        const specialGroup = new THREE.Group();
+        const petalsSpecial = [];
+        for (let i = 0; i < 8; i++) {
+            const angle = (i / 8) * Math.PI * 2;
+            const petal = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.45, 16), specialFlowerMat);
+            petal.rotation.z = angle;
+            petal.rotation.x = 0.6;
+            petal.position.x = Math.cos(angle) * 0.38;
+            petal.position.z = Math.sin(angle) * 0.38;
+            petal.position.y = 0.1;
+            specialGroup.add(petal);
+        }
+        const goldenCenter = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24), new THREE.MeshStandardMaterial({ color: 0xffaa55, emissive: 0xff4400, emissiveIntensity: 0.7 }));
+        specialGroup.add(goldenCenter);
+        specialGroup.position.set(0, -0.1, 0);
+        flowerGroup.add(specialGroup);
+        
+        // Additional floating glowing orbs (fireflies) around flowers
+        const orbCount = 80;
+        const orbs = [];
+        const orbGeometry = new THREE.SphereGeometry(0.05, 8);
+        for (let i = 0; i < orbCount; i++) {
+            const orbMat = new THREE.MeshStandardMaterial({ color: 0xffaa88, emissive: 0xff6644, emissiveIntensity: 0.8 });
+            const orb = new THREE.Mesh(orbGeometry, orbMat);
+            orb.userData = {
+                speedX: (Math.random() - 0.5) * 0.01,
+                speedY: (Math.random() - 0.5) * 0.008 + 0.005,
+                speedZ: (Math.random() - 0.5) * 0.01,
+                radius: Math.random() * 2.5,
+                angle: Math.random() * Math.PI * 2,
+                offsetY: Math.random() * 2
+            };
+            scene.add(orb);
+            orbs.push(orb);
+        }
+        
+        // --- CSS2D Floating Birthday Messages (floating text labels around flowers) ---
+        const messages = ["🌸 Sis, you're the best! 🌸", "🎂 Enjoy every moment 🎂", "💖 Shine like a rose 💖", "✨ Dream big ✨", "🌼 Happy Birthday! 🌼", "💐 Love you always 💐"];
+        const labelGroup = new THREE.Group();
+        for (let i = 0; i < messages.length; i++) {
+            const div = document.createElement('div');
+            div.textContent = messages[i];
+            div.style.color = '#fff0e0';
+            div.style.fontSize = '1rem';
+            div.style.fontWeight = 'bold';
+            div.style.fontFamily = "'Poppins', sans-serif";
+            div.style.textShadow = '0 0 8px magenta';
+            div.style.background = 'rgba(0,0,0,0.5)';
+            div.style.padding = '4px 14px';
+            div.style.borderRadius = '40px';
+            div.style.backdropFilter = 'blur(8px)';
+            div.style.border = '1px solid #ff99cc';
+            div.style.whiteSpace = 'nowrap';
+            const label = new CSS2DObject(div);
+            const angle = (i / messages.length) * Math.PI * 2;
+            const radius = 2.2;
+            label.position.set(Math.cos(angle) * radius, 1.2 + Math.sin(angle * 2) * 0.4, Math.sin(angle) * radius);
+            labelGroup.add(label);
+        }
+        scene.add(labelGroup);
+        
+        // big floating heart particles around scene
+        const heartTexture = (() => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 32;
+            canvas.height = 32;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ff69b4';
+            ctx.fillRect(0, 0, 32, 32);
+            ctx.font = '24px Arial';
+            ctx.fillStyle = '#ff1493';
+            ctx.fillText('❤️', 4, 24);
+            return new THREE.CanvasTexture(canvas);
+        })();
+        const heartParticles = new THREE.BufferGeometry();
+        const heartCount = 300;
+        const heartPositionsArray = new Float32Array(heartCount * 3);
+        for (let i = 0; i < heartCount; i++) {
+            heartPositionsArray[i*3] = (Math.random() - 0.5) * 12;
+            heartPositionsArray[i*3+1] = Math.random() * 5;
+            heartPositionsArray[i*3+2] = (Math.random() - 0.5) * 12 - 3;
+        }
+        heartParticles.setAttribute('position', new THREE.BufferAttribute(heartPositionsArray, 3));
+        const heartPointsMat = new THREE.PointsMaterial({ color: 0xff99cc, map: heartTexture, size: 0.2, transparent: true, blending: THREE.AdditiveBlending });
+        const heartPoints = new THREE.Points(heartParticles, heartPointsMat);
+        scene.add(heartPoints);
+        
+        // --- Animation loop: rotate flowers group and floating elements ---
+        let time = 0;
+        
+        // Add confetti cannon function (simple canvas confetti using popular library? but we can implement basic)
+        function burstConfetti() {
+            // Use canvas confetti from CDN, dynamic import if needed, but we will just create a simple particle burst via Three? 
+            // but add standard confetti library for spectacular effect. since we already have three, we can make a quick confetti system.
+            // Simpler: use existing 'canvas-confetti' library via CDN? Yes include script.
+            // But I can just inject canvas-confetti from CDN in the head? but I'll add dynamic script or call if available.
+            // for robust, load library at runtime.
+            if (typeof window.confetti === 'function') {
+                window.confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, startVelocity: 15, colors: ['#ff69b4', '#ffb3ba', '#ffdfbf', '#c0e0ff'] });
+                window.confetti({ particleCount: 100, spread: 70, origin: { y: 0.4, x: 0.3 }, startVelocity: 12 });
+                window.confetti({ particleCount: 100, spread: 70, origin: { y: 0.4, x: 0.7 }, startVelocity: 12 });
+                setTimeout(() => {
+                    window.confetti({ particleCount: 400, spread: 130, origin: { y: 0.5 }, startVelocity: 20 });
+                }, 150);
+            } else {
+                console.log("confetti lib not loaded");
+                // fallback: change colors flash?
+            }
+        }
+        
+        // load canvas-confetti
+        const confettiScript = document.createElement('script');
+        confettiScript.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1';
+        confettiScript.onload = () => {
+            console.log("confetti loaded");
+            // small initial burst as welcome
+            setTimeout(() => {
+                window.confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 }, startVelocity: 8, colors: ['#ff88aa', '#ffccdd'] });
+            }, 500);
+        };
+        document.head.appendChild(confettiScript);
+        
+        document.getElementById('burstConfetti').addEventListener('click', () => {
+            burstConfetti();
+            // also add temporary color pulse to lights
+            colorLight1.intensity = 1.2;
+            colorLight2.intensity = 1.0;
+            setTimeout(() => { colorLight1.intensity = 0.7; colorLight2.intensity = 0.5; }, 400);
+        });
+        
+        // --- Animation Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.012;
+            
+            // Rotate the flower group continuously at moderate speed
+            flowerGroup.rotation.y = time * 0.35;
+            // Also slight bob up/down for whole flower group
+            flowerGroup.position.y = Math.sin(time * 1.2) * 0.03;
+            
+            // Rotate label group slowly opposite direction for better view
+            labelGroup.rotation.y = time * 0.2;
+            labelGroup.position.y = Math.sin(time * 0.8) * 0.1;
+            
+            // Animate orbs: floating effect
+            orbs.forEach((orb, idx) => {
+                const data = orb.userData;
+                orb.position.x = Math.sin(time * 0.8 + idx) * data.radius;
+                orb.position.z = Math.cos(time * 0.6 + idx) * data.radius;
+                orb.position.y = 0.5 + Math.sin(time * 1.2 + idx) * 0.8 + data.offsetY * 0.5;
+                const intensity = 0.5 + Math.sin(time * 3 + idx) * 0.4;
+                orb.material.emissiveIntensity = intensity;
+            });
+            
+            // Twinkling stars
+            stars.rotation.y += 0.002;
+            stars.rotation.x = Math.sin(time * 0.1) * 0.1;
+            
+            // Rotating heart particles gently
+            heartPoints.rotation.y += 0.003;
+            heartPoints.rotation.x = Math.sin(time * 0.2) * 0.1;
+            
+            // color lights cycle slightly
+            colorLight1.intensity = 0.7 + Math.sin(time * 2) * 0.2;
+            colorLight2.intensity = 0.5 + Math.cos(time * 1.7) * 0.2;
+            
+            // Animate special flower's center glow
+            goldenCenter.material.emissiveIntensity = 0.5 + Math.sin(time * 5) * 0.3;
+            
+            // Update CSS2D labels to always face cam? CSS2DRenderer does that automatically.
+            controls.update(); // update orbit if interaction
+            
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        // Handle resize
+        window.addEventListener('resize', onWindowResize, false);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // small initial confetti after load
+        setTimeout(() => {
+            if (window.confetti) window.confetti({ particleCount: 50, spread: 45, origin: { y: 0.8 }, startVelocity: 6 });
+        }, 800);
+        
+        // Additional floating happy birthday particle ring using points
+        const particleRingGeo = new THREE.BufferGeometry();
+        const ringCount = 400;
+        const ringPos = [];
+        for (let i = 0; i < ringCount; i++) {
+            const angleRing = (i / ringCount) * Math.PI * 2;
+            const rad = 2.6;
+            ringPos.push(Math.cos(angleRing) * rad, 1.2 + Math.sin(angleRing * 3) * 0.3, Math.sin(angleRing) * rad);
+        }
+        particleRingGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ringPos), 3));
+        const ringPointsMat = new THREE.PointsMaterial({ color: 0xff88bb, size: 0.07, transparent: true, blending: THREE.AdditiveBlending });
+        const ringPoints = new THREE.Points(particleRingGeo, ringPointsMat);
+        scene.add(ringPoints);
+        
+        function animateRing() {
+            ringPoints.rotation.y += 0.01;
+            ringPoints.rotation.x = Math.sin(time * 0.5) * 0.2;
+            requestAnimationFrame(animateRing);
+        }
+        animateRing();
+        
+        // Small text in console to show love
+        console.log("%c🌸 Happy Birthday to the best sister! May your day be as beautiful as these flowers! 🌸", "color: #ff66aa; font-size: 16px; font-weight: bold;");
+    </script>
+</body>
+</html>
